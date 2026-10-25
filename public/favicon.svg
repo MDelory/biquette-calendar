@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="treeGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#2a9d8f" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#2a9d8f" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="treeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38b000"/>
+      <stop offset="50%" stop-color="#1b4332"/>
+      <stop offset="100%" stop-color="#081c15"/>
+    </linearGradient>
+    <linearGradient id="goldStar" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff3b0"/>
+      <stop offset="50%" stop-color="#ffd166"/>
+      <stop offset="100%" stop-color="#e09f3e"/>
+    </linearGradient>
+  </defs>
+  
+  <circle cx="50" cy="50" r="48" fill="#140206"/>
+  <circle cx="50" cy="50" r="48" fill="url(#treeGlow)"/>
+  <circle cx="50" cy="50" r="46" fill="none" stroke="url(#goldStar)" stroke-width="1.5" stroke-dasharray="3,3"/>
+  
+  <!-- Tree Trunk -->
+  <rect x="44" y="78" width="12" height="12" rx="2" fill="#6f4e37"/>
+  
+  <!-- Tree Layers -->
+  <polygon points="50,22 24,54 36,54 18,78 82,78 64,54 76,54" fill="url(#treeGrad)"/>
+  
+  <!-- Baubles -->
+  <circle cx="34" cy="72" r="3.5" fill="#e63946" filter="drop-shadow(0 0 3px #e63946)"/>
+  <circle cx="66" cy="72" r="3.5" fill="#ffd166" filter="drop-shadow(0 0 3px #ffd166)"/>
+  <circle cx="48" cy="64" r="3" fill="#ffffff" filter="drop-shadow(0 0 3px #ffffff)"/>
+  <circle cx="38" cy="50" r="3" fill="#e63946" filter="drop-shadow(0 0 3px #e63946)"/>
+  <circle cx="60" cy="48" r="3" fill="#ffd166" filter="drop-shadow(0 0 3px #ffd166)"/>
+  <circle cx="50" cy="36" r="2.5" fill="#ffffff" filter="drop-shadow(0 0 3px #ffffff)"/>
+  
+  <!-- Star on Top -->
+  <polygon points="50,10 53,19 62,19 55,24 57,33 50,28 43,33 45,24 38,19 47,19" fill="url(#goldStar)" filter="drop-shadow(0 0 5px #ffd166)"/>
+</svg>
