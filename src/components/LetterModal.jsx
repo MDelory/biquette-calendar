@@ -4,6 +4,30 @@ import sexySantaImg from '../assets/images/cheat_sexy_1.webp';
 import { soundManager } from '../utils/audio';
 import { useModalFocus } from '../utils/useModalFocus';
 
+const SEXY_PS_MESSAGES = [
+  '« Je viendrai déposer tes surprises à la lueur de ma lanterne… Si le conduit de cheminée est un peu étroit pour mes épaules, prépare-moi simplement une place douillette au coin du feu ! 😉🕯️🔥 »',
+  '« Ne t’inquiète pas si le lait et les biscuits disparaissent vite : il faut bien entretenir mes 6 tablettes de chocolat… et je ne parle pas de celles dans la hotte ! 💪🍫😏 »',
+  '« Les rennes râlent déjà parce que je passe plus de temps à huiler mes biceps qu’à lustrer le traîneau… Mais pour toi, Biquette, je veux être au top de ma forme le 24 ! 🦌💪🔥 »',
+  '« Petit conseil du Pôle Nord : baisse le chauffage avant d’ouvrir la prochaine lettre. Entre ma veste en velours entrouverte et mon sourire ravageur, la température risque de grimper ! 🌡️😉🔥 »',
+  '« J’ai accroché une branche de gui au-dessus de la cheminée… Juste au cas où tu viendrais vérifier si je livre vraiment les cadeaux en slip de bain rouge ! 💋🌿🩲 »',
+  '« Officiellement, je viens pour le réveillon. Officieusement, j’ai déjà réservé le jacuzzi fumant dans la neige avec deux coupes de champagne au frais… ♨️🥂😏 »',
+  '« Les lutins m’ont interdit de boutonner mon manteau jusqu’au 25 décembre pour « préserver l’esprit chaleureux des fêtes ». Franchement, qui suis-je pour les contredire ? 🎅🔥✨ »',
+  '« Si tu entends des bruits sur le toit ce soir, ce n’est pas le vent : c’est juste moi qui fais une série de pompes à une main avant de glisser ta surprise sous le sapin ! 💪🎄😉 »',
+  '« On dit souvent que la barbe fait le charme du Père Noël… mais attends de voir ce qui se cache sous mon pull en laine de renne quand je me mets à l’aise près du sapin ! 😏🔥🎁 »',
+  '« Oublie le traîneau classique : cette année j’arrive en mode décapotable, lunettes de soleil sur le nez et chocolat chaud bien corsé à la main. Prépare l’éventail, Biquette ! 😎☕🔥 »',
+];
+
+let lastSexyPsIdx = -1;
+
+function pickRandomSexyPs() {
+  let nextIdx;
+  do {
+    nextIdx = Math.floor(Math.random() * SEXY_PS_MESSAGES.length);
+  } while (nextIdx === lastSexyPsIdx && SEXY_PS_MESSAGES.length > 1);
+  lastSexyPsIdx = nextIdx;
+  return SEXY_PS_MESSAGES[nextIdx];
+}
+
 export default function LetterModal({
   dayData,
   isSexyMode,
@@ -14,22 +38,31 @@ export default function LetterModal({
 }) {
   const [prevDay, setPrevDay] = useState(dayData?.day);
   const [stage, setStage] = useState('sealed'); // 'sealed' -> 'unsealing' -> 'opened'
+  const [sexyPs, setSexyPs] = useState(() => pickRandomSexyPs());
   const modalContentRef = useRef(null);
+  const isSexyModeRef = useRef(isSexyMode);
+  const day = dayData?.day ?? null;
+
+  useEffect(() => {
+    isSexyModeRef.current = isSexyMode;
+  }, [isSexyMode]);
 
   useModalFocus(modalContentRef);
 
-  // Reset stage during render when dayData changes without cascading effects
-  if (dayData && dayData.day !== prevDay) {
-    setPrevDay(dayData.day);
+  // Reset stage and pick a fresh random P.S. when the selected day changes
+  if (day !== null && day !== prevDay) {
+    setPrevDay(day);
     setStage('sealed');
+    setSexyPs(pickRandomSexyPs());
   }
 
+  // Run the 3D envelope unfolding animation strictly once per opened day
   useEffect(() => {
-    if (!dayData) return;
+    if (day === null) return;
 
     const timer1 = setTimeout(() => {
       setStage('unsealing');
-      if (isSexyMode) {
+      if (isSexyModeRef.current) {
         soundManager.playSexySlide();
       } else {
         soundManager.playPaperUnfold();
@@ -45,30 +78,37 @@ export default function LetterModal({
         particleCount: 50,
         spread: 60,
         origin: { y: 0.5 },
-        colors: isSexyMode
+        colors: isSexyModeRef.current
           ? ['#ff0055', '#ff5400', '#ffd166', '#ffffff']
           : ['#e6c875', '#d4af37', '#ffffff', '#c92a2a'],
         gravity: 0.8,
       });
     }, 900);
 
-    const hasNextAvailable =
-      typeof canGoNext === 'boolean' ? canGoNext : dayData.day < totalDays;
-
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') onClose();
-      if (e.key === 'ArrowLeft' && dayData.day > 1) onSelectDay(dayData.day - 1);
-      if (e.key === 'ArrowRight' && hasNextAvailable) onSelectDay(dayData.day + 1);
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-
     return () => {
       clearTimeout(timer1);
       clearTimeout(timer2);
+    };
+  }, [day]);
+
+  // Separate keyboard listener so parent re-renders never replay the opening animation
+  useEffect(() => {
+    if (day === null) return;
+
+    const hasNextAvailable =
+      typeof canGoNext === 'boolean' ? canGoNext : day < totalDays;
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+      if (e.key === 'ArrowLeft' && day > 1) onSelectDay(day - 1);
+      if (e.key === 'ArrowRight' && hasNextAvailable) onSelectDay(day + 1);
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [dayData, isSexyMode, onClose, onSelectDay, totalDays, canGoNext]);
+  }, [day, onClose, onSelectDay, totalDays, canGoNext]);
 
   if (!dayData) return null;
 
@@ -184,9 +224,7 @@ export default function LetterModal({
                 {isSexyMode && (
                   <div className="letter-sexy-ps">
                     <span className="ps-tag">P.S. CHARME DU PÈRE NOËL :</span>
-                    <p>
-                      « Je viendrai déposer tes surprises à la lueur de ma lanterne... Si le conduit de cheminée est un peu étroit pour mes épaules, prépare-moi simplement une place douillette au coin du feu ! 😉🕯️🔥 »
-                    </p>
+                    <p>{sexyPs}</p>
                   </div>
                 )}
               </div>

@@ -139,6 +139,7 @@ export default function CheatModal({ day, isSexyMode, onClose }) {
 
   useModalFocus(modalContentRef);
 
+  // Play sound once on modal open without re-triggering on parent re-renders
   useEffect(() => {
     let bellTimer = null;
     if (isSexyMode) {
@@ -148,19 +149,23 @@ export default function CheatModal({ day, isSexyMode, onClose }) {
       bellTimer = setTimeout(() => soundManager.playBell(140), 200);
     }
 
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-
     return () => {
       if (bellTimer) clearTimeout(bellTimer);
-      window.removeEventListener('keydown', handleKeyDown);
       if (isSexyMode) {
         soundManager.stopDuffmanCheat();
       }
     };
-  }, [isSexyMode, onClose]);
+  }, [isSexyMode]);
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [onClose]);
 
   return (
     <div

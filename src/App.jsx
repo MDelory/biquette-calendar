@@ -5,6 +5,7 @@ import Header from './components/Header';
 import AdventDoor from './components/AdventDoor';
 import LetterModal from './components/LetterModal';
 import CheatModal from './components/CheatModal';
+import DevToolbar from './components/DevToolbar';
 import calendarData from './data/calendar.json';
 import { soundManager } from './utils/audio';
 import {
@@ -45,6 +46,7 @@ export default function App() {
   const [isSexyMode, setIsSexyMode] = useState(false);
   const [soundMuted, setSoundMuted] = useState(false);
   const [lockedNotice, setLockedNotice] = useState(null);
+  const [devUnlockAll, setDevUnlockAll] = useState(false);
   const [now, setNow] = useState(() => new Date());
   const lockedNoticeTimerRef = useRef(null);
   const hasInteractedRef = useRef(false);
@@ -64,6 +66,8 @@ export default function App() {
 
   const todayAdventDay = getTodayAdventDay(now);
   const countdown = getNextSurpriseCountdown(now);
+  const isDoorLocked = (dayNumber) =>
+    import.meta.env.DEV && devUnlockAll ? false : isDayLocked(dayNumber, now);
 
   useEffect(() => {
     return () => {
@@ -146,7 +150,7 @@ export default function App() {
   };
 
   const handleDoorClick = (dayItem) => {
-    if (isDayLocked(dayItem.day, now)) {
+    if (isDoorLocked(dayItem.day)) {
       const dayLabel = dayItem.day === 1 ? '1er' : dayItem.day;
       setLockedNotice(
         isSexyMode
@@ -281,7 +285,7 @@ export default function App() {
                    key={item.day}
                    dayData={item}
                    isOpened={openedDays.includes(item.day)}
-                   isLocked={isDayLocked(item.day, now)}
+                   isLocked={isDoorLocked(item.day)}
                    isToday={todayAdventDay === item.day}
                    isSexyMode={isSexyMode}
                    onClick={handleDoorClick}
@@ -311,7 +315,7 @@ export default function App() {
           totalDays={calendarData.length}
           canGoNext={
             activeDayData.day < calendarData.length &&
-            !isDayLocked(activeDayData.day + 1, now)
+            !isDoorLocked(activeDayData.day + 1)
           }
         />
       )}
@@ -322,6 +326,25 @@ export default function App() {
           day={cheatDay}
           isSexyMode={isSexyMode}
           onClose={() => setCheatDay(null)}
+        />
+      )}
+
+      {/* Dev-only toolbar: statically stripped from production builds */}
+      {import.meta.env.DEV && (
+        <DevToolbar
+          unlockAll={devUnlockAll}
+          onToggleUnlockAll={() => setDevUnlockAll((prev) => !prev)}
+          onResetOpened={() => {
+            setOpenedDays([]);
+            setActiveDayData(null);
+            try {
+              localStorage.removeItem('biquette_opened_days_v2');
+            } catch {
+              // Ignore storage restrictions
+            }
+          }}
+          isAuthenticated={isAuthenticated}
+          onToggleAuth={() => (isAuthenticated ? handleLock() : handleUnlock())}
         />
       )}
     </div>
