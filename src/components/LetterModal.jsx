@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
-import sexySantaImg from '../assets/images/sexy_santa.jpg';
+import sexySantaImg from '../assets/images/cheat_sexy_1.webp';
 import { soundManager } from '../utils/audio';
+import { useModalFocus } from '../utils/useModalFocus';
 
 export default function LetterModal({
   dayData,
@@ -9,9 +10,13 @@ export default function LetterModal({
   onClose,
   onSelectDay,
   totalDays = 24,
+  canGoNext,
 }) {
   const [prevDay, setPrevDay] = useState(dayData?.day);
   const [stage, setStage] = useState('sealed'); // 'sealed' -> 'unsealing' -> 'opened'
+  const modalContentRef = useRef(null);
+
+  useModalFocus(modalContentRef);
 
   // Reset stage during render when dayData changes without cascading effects
   if (dayData && dayData.day !== prevDay) {
@@ -47,10 +52,13 @@ export default function LetterModal({
       });
     }, 900);
 
+    const hasNextAvailable =
+      typeof canGoNext === 'boolean' ? canGoNext : dayData.day < totalDays;
+
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') onClose();
       if (e.key === 'ArrowLeft' && dayData.day > 1) onSelectDay(dayData.day - 1);
-      if (e.key === 'ArrowRight' && dayData.day < totalDays) onSelectDay(dayData.day + 1);
+      if (e.key === 'ArrowRight' && hasNextAvailable) onSelectDay(dayData.day + 1);
     };
 
     window.addEventListener('keydown', handleKeyDown);
@@ -60,18 +68,23 @@ export default function LetterModal({
       clearTimeout(timer2);
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [dayData, isSexyMode, onClose, onSelectDay, totalDays]);
+  }, [dayData, isSexyMode, onClose, onSelectDay, totalDays, canGoNext]);
 
   if (!dayData) return null;
 
   const hasPrev = dayData.day > 1;
-  const hasNext = dayData.day < totalDays;
+  const hasNext =
+    typeof canGoNext === 'boolean' ? canGoNext : dayData.day < totalDays;
 
   return (
     <div className={`letter-modal-overlay ${isSexyMode ? 'modal-sexy-glow' : ''}`} role="dialog" aria-modal="true" aria-labelledby="modal-day-title">
       <div className="modal-backdrop" onClick={onClose} />
 
-      <div className="letter-modal-content">
+      <div
+        ref={modalContentRef}
+        className="letter-modal-content"
+        tabIndex={-1}
+      >
         <button
           className="modal-close-btn"
           onClick={onClose}
@@ -99,7 +112,7 @@ export default function LetterModal({
                 <div className="postal-mark">
                   <div className="postal-circle">
                     <span>{isSexyMode ? 'PÔLE NORD CALIENTE' : 'POSTE DU PÔLE NORD'}</span>
-                    <strong>{dayData.day} DÉC</strong>
+                    <strong>{dayData.day === 1 ? '1er DÉC' : `${dayData.day} DÉC`}</strong>
                     <span>{isSexyMode ? 'LIVRAISON HOT' : 'LIVRAISON SPÉCIALE'}</span>
                   </div>
                 </div>
@@ -117,6 +130,7 @@ export default function LetterModal({
                         src={sexySantaImg}
                         alt="Timbre Sexy Santa"
                         className="stamp-sexy-thumb"
+                        decoding="async"
                       />
                     ) : (
                       <span className="stamp-emoji">{dayData.icon || '🎅'}</span>
@@ -202,7 +216,13 @@ export default function LetterModal({
                   className="nav-arrow-btn"
                   onClick={() => onSelectDay(dayData.day + 1)}
                   disabled={!hasNext}
-                  title="Jour suivant"
+                  title={
+                    hasNext
+                      ? 'Jour suivant'
+                      : dayData.day < totalDays
+                      ? 'Jour suivant pas encore déverrouillé'
+                      : 'Dernier jour du calendrier'
+                  }
                 >
                   Jour suivant <span>→</span>
                 </button>

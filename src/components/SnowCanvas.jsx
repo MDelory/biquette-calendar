@@ -12,14 +12,12 @@ export default function SnowCanvas() {
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
 
-    const handleResize = () => {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
-    };
-    window.addEventListener('resize', handleResize);
+    const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
 
     // Generate snow particles
-    const particleCount = Math.min(100, Math.floor(width / 15));
+    const particleCount = prefersReducedMotion
+      ? Math.min(20, Math.floor(width / 40))
+      : Math.min(100, Math.floor(width / 15));
     const flakes = [];
 
     for (let i = 0; i < particleCount; i++) {
@@ -27,12 +25,24 @@ export default function SnowCanvas() {
         x: Math.random() * width,
         y: Math.random() * height,
         r: Math.random() * 2.8 + 0.8,
-        speed: Math.random() * 0.9 + 0.4,
+        speed: (Math.random() * 0.9 + 0.4) * (prefersReducedMotion ? 0.3 : 1),
         drift: Math.random() * 0.6 - 0.3,
         opacity: Math.random() * 0.6 + 0.3,
         pulse: Math.random() * Math.PI,
       });
     }
+
+    const handleResize = () => {
+      const prevWidth = width || 1;
+      const prevHeight = height || 1;
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+      for (let i = 0; i < flakes.length; i++) {
+        flakes[i].x = (flakes[i].x / prevWidth) * width;
+        flakes[i].y = (flakes[i].y / prevHeight) * height;
+      }
+    };
+    window.addEventListener('resize', handleResize);
 
     const render = () => {
       ctx.clearRect(0, 0, width, height);

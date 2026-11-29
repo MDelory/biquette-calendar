@@ -1,22 +1,50 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
 import { soundManager } from '../utils/audio';
-import { hashEmail, AUTHORIZED_EMAIL_HASH } from '../utils/crypto';
+import {
+  hashEmail,
+  constantTimeEqual,
+  AUTHORIZED_EMAIL_HASH,
+} from '../utils/crypto';
+
+const MAX_ATTEMPTS = 5;
+const COOLDOWN_SECONDS = 10;
 
 export default function Gatekeeper({ onUnlock, soundMuted, onToggleSound }) {
   const [email, setEmail] = useState('');
   const [error, setError] = useState('');
   const [isSuccess, setIsSuccess] = useState(false);
   const [isShaking, setIsShaking] = useState(false);
+  const [failedAttempts, setFailedAttempts] = useState(0);
+  const [cooldownLeft, setCooldownLeft] = useState(0);
+
+  const unlockTimerRef = useRef(null);
+  const shakeTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (unlockTimerRef.current) clearTimeout(unlockTimerRef.current);
+      if (shakeTimerRef.current) clearTimeout(shakeTimerRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (cooldownLeft <= 0) return;
+    const timer = setTimeout(() => {
+      setCooldownLeft((prev) => Math.max(0, prev - 1));
+    }, 1000);
+    return () => clearTimeout(timer);
+  }, [cooldownLeft]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isSuccess || cooldownLeft > 0) return;
     setError('');
 
     const cleanInput = email.trim().toLowerCase();
 
     if (!cleanInput) {
-      setError('Veuillez renseigner votre adresse email magique.');
+      setError('Entre ton adresse email magique !');
       triggerShake();
       return;
     }
@@ -24,7 +52,8 @@ export default function Gatekeeper({ onUnlock, soundMuted, onToggleSound }) {
     try {
       const computedHash = await hashEmail(cleanInput);
 
-      if (computedHash === AUTHORIZED_EMAIL_HASH) {
+      if (constantTimeEqual(computedHash, AUTHORIZED_EMAIL_HASH)) {
+        setFailedAttempts(0);
         setIsSuccess(true);
         soundManager.playMagicFanfare();
 
@@ -36,13 +65,23 @@ export default function Gatekeeper({ onUnlock, soundMuted, onToggleSound }) {
           colors: ['#d4af37', '#e63946', '#ffffff', '#2a9d8f', '#f4a261'],
         });
 
-        setTimeout(() => {
+        unlockTimerRef.current = setTimeout(() => {
           onUnlock();
         }, 1400);
       } else {
         triggerShake();
         soundManager.playBell(300);
-        setError("Oh oh oh ! Cette adresse n'est pas reconnue par les lutins du Père Noël. Vérifie bien ton email, Biquette ! 🎄");
+        const nextAttempts = failedAttempts + 1;
+        if (nextAttempts >= MAX_ATTEMPTS) {
+          setFailedAttempts(0);
+          setCooldownLeft(COOLDOWN_SECONDS);
+          setError(
+            `Trop de tentatives ! Les lutins te demandent de patienter ${COOLDOWN_SECONDS} secondes avant de réessayer. 🎄`
+          );
+        } else {
+          setFailedAttempts(nextAttempts);
+          setError("Oh oh oh ! Cette adresse n'est pas reconnue par les lutins du Père Noël. Vérifie bien ton email, Biquette ! 🎄");
+        }
       }
     } catch {
       triggerShake();
@@ -52,7 +91,8 @@ export default function Gatekeeper({ onUnlock, soundMuted, onToggleSound }) {
 
   const triggerShake = () => {
     setIsShaking(true);
-    setTimeout(() => setIsShaking(false), 600);
+    if (shakeTimerRef.current) clearTimeout(shakeTimerRef.current);
+    shakeTimerRef.current = setTimeout(() => setIsShaking(false), 600);
   };
 
   return (
@@ -131,7 +171,7 @@ export default function Gatekeeper({ onUnlock, soundMuted, onToggleSound }) {
                   autoComplete="email"
                   required
                   spellCheck="false"
-                  disabled={isSuccess}
+                  disabled={isSuccess || cooldownLeft > 0}
                 />
               </div>
 
@@ -149,8 +189,14 @@ export default function Gatekeeper({ onUnlock, soundMuted, onToggleSound }) {
                 </div>
               )}
 
-              <button type="submit" className="btn-festive" disabled={isSuccess}>
-                <span className="btn-text">{isSuccess ? 'Ouverture magique...' : 'Ouvrir les Portes'}</span>
+              <button type="submit" className="btn-festive" disabled={isSuccess || cooldownLeft > 0}>
+                <span className="btn-text">
+                  {isSuccess
+                    ? 'Ouverture magique...'
+                    : cooldownLeft > 0
+                    ? `Patiente ${cooldownLeft}s...`
+                    : 'Ouvrir les Portes'}
+                </span>
                 <span className="btn-sparkle">✨</span>
               </button>
             </form>

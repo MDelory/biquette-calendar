@@ -50,7 +50,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: clamp(1rem, 4vw, 2rem);
+  padding:
+    max(3.75rem, calc(env(safe-area-inset-top) + 3.25rem))
+    max(clamp(0.85rem, 4vw, 2rem), env(safe-area-inset-right))
+    max(clamp(1.25rem, 4vw, 2rem), calc(env(safe-area-inset-bottom) + 1rem))
+    max(clamp(0.85rem, 4vw, 2rem), env(safe-area-inset-left));
 }
 
 .gatekeeper-sound-btn {
@@ -156,13 +160,14 @@
 
 .festive-pill {
   display: inline-block;
-  padding: 0.35rem 1rem;
+  max-width: 100%;
+  padding: 0.35rem clamp(0.7rem, 2.5vw, 1rem);
   background: rgba(230, 200, 117, 0.12);
   border: 1px solid rgba(230, 200, 117, 0.4);
   border-radius: 50px;
-  font-size: 0.78rem;
+  font-size: clamp(0.66rem, 2.2vw, 0.78rem);
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   color: var(--color-gold-light);
   text-transform: uppercase;
   margin-bottom: 0.75rem;
@@ -170,11 +175,12 @@
 
 .gatekeeper-title {
   font-family: var(--font-title);
-  font-size: clamp(1.4rem, 5vw, 2.1rem);
+  font-size: clamp(1.3rem, 5vw, 2.1rem);
   color: #ffffff;
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5), 0 0 20px rgba(230, 200, 117, 0.3);
   margin-bottom: 0.4rem;
   line-height: 1.25;
+  overflow-wrap: break-word;
 }
 
 .gatekeeper-subtitle {
@@ -186,14 +192,14 @@
 .gatekeeper-subtitle strong {
   color: var(--color-gold);
   font-family: var(--font-serif);
-  font-size: 1.2rem;
+  font-size: clamp(1.05rem, 3vw, 1.2rem);
 }
 
 .gatekeeper-instructions {
-  font-size: 0.95rem;
+  font-size: clamp(0.86rem, 2.4vw, 0.95rem);
   line-height: 1.5;
   color: #cbd5e1;
-  margin-bottom: 1.8rem;
+  margin-bottom: clamp(1.25rem, 4vw, 1.8rem);
 }
 
 .gatekeeper-form {
@@ -323,7 +329,11 @@
   background: rgba(8, 20, 16, 0.92);
   backdrop-filter: blur(16px);
   border-bottom: 1px solid rgba(230, 200, 117, 0.25);
-  padding: 0.85rem clamp(1rem, 3vw, 2rem);
+  padding:
+    max(0.85rem, env(safe-area-inset-top))
+    max(clamp(1rem, 3vw, 2rem), env(safe-area-inset-right))
+    0.85rem
+    max(clamp(1rem, 3vw, 2rem), env(safe-area-inset-left));
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.6);
 }
 
@@ -333,8 +343,13 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1.5rem;
+  gap: 1.25rem;
   flex-wrap: wrap;
+}
+
+.header-left {
+  min-width: 0;
+  flex: 1 1 300px;
 }
 
 .holiday-badge {
@@ -351,13 +366,13 @@
 
 .main-title {
   font-family: var(--font-title);
-  font-size: 1.65rem;
+  font-size: clamp(1.15rem, 2.2vw, 1.65rem);
   color: #ffffff;
   line-height: 1.2;
 }
 
 .main-subtitle {
-  font-size: 0.88rem;
+  font-size: clamp(0.78rem, 1.2vw, 0.88rem);
   color: #cbd5e1;
 }
 
@@ -430,51 +445,6 @@
   opacity: 0.7;
 }
 
-.mode-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  cursor: pointer;
-  font-size: 0.82rem;
-  color: #cbd5e1;
-  user-select: none;
-}
-
-.mode-toggle input {
-  display: none;
-}
-
-.toggle-switch {
-  width: 38px;
-  height: 20px;
-  background: rgba(255, 255, 255, 0.15);
-  border-radius: 20px;
-  position: relative;
-  transition: background 0.25s ease;
-  border: 1px solid rgba(230, 200, 117, 0.3);
-}
-
-.toggle-switch::after {
-  content: '';
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: #ffffff;
-  transition: transform 0.25s ease;
-}
-
-.mode-toggle input:checked + .toggle-switch {
-  background: #2a9d8f;
-  border-color: #2a9d8f;
-}
-
-.mode-toggle input:checked + .toggle-switch::after {
-  transform: translateX(18px);
-}
-
 .btn-secondary {
   padding: 0.45rem 0.85rem;
   border-radius: 10px;
@@ -530,7 +500,11 @@
   max-width: 1350px;
   margin: 0 auto;
   width: 100%;
-  padding: 2.5rem 1.5rem 4rem;
+  padding:
+    clamp(1.25rem, 3vw, 2.5rem)
+    max(clamp(0.75rem, 2.5vw, 1.5rem), env(safe-area-inset-right))
+    clamp(2.5rem, 5vw, 4rem)
+    max(clamp(0.75rem, 2.5vw, 1.5rem), env(safe-area-inset-left));
 }
 
 .calendar-intro-banner {
@@ -561,17 +535,85 @@
   color: #cbd5e1;
 }
 
+.banner-meta-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.7rem;
+}
+
+.countdown-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.34rem 0.85rem;
+  border-radius: 99px;
+  background: rgba(230, 200, 117, 0.14);
+  border: 1px solid rgba(230, 200, 117, 0.45);
+  color: var(--color-gold-light);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.countdown-icon {
+  font-size: 0.9rem;
+  line-height: 1;
+}
+
+.countdown-sexy {
+  background: rgba(255, 0, 85, 0.22);
+  border-color: rgba(255, 209, 102, 0.65);
+  color: #ffe5ec;
+}
+
+.today-jump-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.36rem 0.9rem;
+  border-radius: 99px;
+  background: linear-gradient(135deg, rgba(230, 200, 117, 0.25) 0%, rgba(184, 134, 11, 0.35) 100%);
+  border: 1px solid var(--color-gold);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), 0 0 12px rgba(230, 200, 117, 0.25);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.today-jump-btn:hover {
+  transform: translateY(-1px);
+  background: linear-gradient(135deg, rgba(230, 200, 117, 0.4) 0%, rgba(184, 134, 11, 0.5) 100%);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45), 0 0 16px rgba(230, 200, 117, 0.45);
+}
+
+.today-jump-sexy {
+  background: linear-gradient(135deg, rgba(255, 0, 85, 0.55) 0%, rgba(217, 4, 41, 0.65) 100%);
+  border-color: #ffd166;
+  box-shadow: 0 4px 12px rgba(255, 0, 85, 0.35);
+}
+
+.today-jump-sexy:hover {
+  background: linear-gradient(135deg, #ff0055 0%, #d90429 100%);
+  box-shadow: 0 6px 16px rgba(255, 0, 85, 0.55);
+}
+
 /* Calendar 24-Day Grid */
 .calendar-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  grid-auto-rows: 1fr;
   gap: 1.5rem;
 }
 
 /* Advent Door Card */
 .advent-door-item {
   position: relative;
-  aspect-ratio: 1 / 1.15;
+  height: 100%;
+  min-height: 235px;
+  scroll-margin-top: 140px;
   transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
@@ -579,12 +621,71 @@
   transform: translateY(-8px) scale(1.02);
 }
 
-.door-button {
-  width: 100%;
-  height: 100%;
-  position: relative;
-  text-align: left;
-  display: block;
+/* Highlight for Today's Advent Door */
+.door-today .door-inner {
+  border-color: var(--color-gold-light);
+  animation: todayHaloPulse 2.4s ease-in-out infinite;
+}
+
+.door-today.door-sexy-theme .door-inner {
+  border-color: #ffd166;
+  animation: todayHaloPulseSexy 2.4s ease-in-out infinite;
+}
+
+@keyframes todayHaloPulse {
+  0%, 100% {
+    box-shadow:
+      0 10px 26px rgba(0, 0, 0, 0.65),
+      0 0 16px rgba(230, 200, 117, 0.45),
+      0 0 32px rgba(230, 200, 117, 0.2);
+  }
+  50% {
+    box-shadow:
+      0 12px 30px rgba(0, 0, 0, 0.7),
+      0 0 24px rgba(255, 243, 176, 0.8),
+      0 0 44px rgba(230, 200, 117, 0.4);
+  }
+}
+
+@keyframes todayHaloPulseSexy {
+  0%, 100% {
+    box-shadow:
+      0 10px 26px rgba(0, 0, 0, 0.7),
+      0 0 16px rgba(255, 0, 85, 0.5),
+      0 0 32px rgba(255, 209, 102, 0.25);
+  }
+  50% {
+    box-shadow:
+      0 12px 30px rgba(0, 0, 0, 0.75),
+      0 0 26px rgba(255, 0, 85, 0.85),
+      0 0 44px rgba(255, 209, 102, 0.45);
+  }
+}
+
+.door-today-badge {
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  padding: 0.18rem 0.65rem;
+  border-radius: 99px;
+  background: linear-gradient(135deg, #fff3b0 0%, #e6c875 55%, #b8860b 100%);
+  color: #1b120c;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55), 0 0 12px rgba(255, 243, 176, 0.6);
+  pointer-events: none;
+}
+
+.door-today-badge-sexy {
+  background: linear-gradient(135deg, #ff0055 0%, #ff5400 100%);
+  color: #ffffff;
+  border: 1px solid #ffd166;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6), 0 0 14px rgba(255, 0, 85, 0.7);
 }
 
 .door-snow-cap {
@@ -621,9 +722,13 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  gap: 0.45rem;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6), inset 0 0 20px rgba(0, 0, 0, 0.3);
   position: relative;
   overflow: hidden;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   transition: all 0.3s ease;
 }
 
@@ -641,13 +746,16 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
+  gap: 0.35rem;
   width: 100%;
+  min-width: 0;
 }
 
 .door-top-actions {
   display: flex;
   align-items: center;
   gap: 0.35rem;
+  flex-shrink: 0;
   z-index: 2;
 }
 
@@ -711,16 +819,17 @@
 
 .door-icon-circle {
   align-self: center;
-  width: 58px;
-  height: 58px;
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(230, 200, 117, 0.15) 0%, rgba(0, 0, 0, 0.3) 100%);
   border: 1px solid rgba(230, 200, 117, 0.25);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.8rem;
-  margin: 0.2rem 0;
+  font-size: 1.75rem;
+  margin: 0.15rem 0;
   transition: transform 0.3s ease;
 }
 
@@ -729,21 +838,29 @@
 }
 
 .door-title-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 0 auto;
   text-align: center;
-  margin-top: 0.2rem;
+  padding: 0 0.15rem;
+  min-width: 0;
+  width: 100%;
 }
 
 .door-title-text {
   display: block;
   font-family: var(--font-serif);
-  font-size: 0.78rem;
+  font-size: 0.82rem;
+  line-height: 1.3;
   color: #e2e8f0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: break-word;
+  text-wrap: balance;
 }
 
 .door-status-pill {
+  flex-shrink: 0;
   text-align: center;
   font-size: 0.72rem;
   font-weight: 600;
@@ -772,7 +889,7 @@
 /* Toast Notice */
 .locked-toast {
   position: fixed;
-  bottom: clamp(1rem, 4vw, 2rem);
+  bottom: max(clamp(1rem, 4vw, 2rem), calc(env(safe-area-inset-bottom) + 0.75rem));
   left: 50%;
   transform: translateX(-50%);
   max-width: min(92vw, 560px);
@@ -802,8 +919,12 @@
 
 .calendar-footer {
   text-align: center;
-  padding: 2rem 1rem;
-  font-size: 0.85rem;
+  padding:
+    1.75rem
+    max(1rem, env(safe-area-inset-right))
+    max(1.75rem, calc(env(safe-area-inset-bottom) + 1rem))
+    max(1rem, env(safe-area-inset-left));
+  font-size: clamp(0.76rem, 2vw, 0.85rem);
   color: #94a3b8;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
@@ -818,8 +939,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1.5rem;
+  padding:
+    max(3.75rem, calc(env(safe-area-inset-top) + 3.25rem))
+    max(1.5rem, env(safe-area-inset-right))
+    max(1.75rem, calc(env(safe-area-inset-bottom) + 1rem))
+    max(1.5rem, env(safe-area-inset-left));
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 .modal-backdrop {
@@ -837,6 +964,11 @@
   max-width: 720px;
   perspective: 1400px;
   margin: auto;
+}
+
+.letter-modal-content:focus,
+.cheat-modal-content:focus {
+  outline: none;
 }
 
 .modal-close-btn {
@@ -1030,7 +1162,7 @@
 
 /* In unsealing, letter rises slightly */
 .stage-unsealing .parchment-letter {
-  transform: translateY(-40px) scale(0.96);
+  transform: translateY(clamp(-26px, -3vh, -14px)) scale(0.96);
   opacity: 1;
 }
 
@@ -1054,6 +1186,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 0.5rem;
   border-bottom: 1.5px solid rgba(184, 134, 11, 0.35);
   padding-bottom: 1.2rem;
   margin-bottom: 1.5rem;
@@ -1260,21 +1393,47 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1.5rem;
+  padding:
+    max(1rem, env(safe-area-inset-top))
+    max(1rem, env(safe-area-inset-right))
+    max(1rem, env(safe-area-inset-bottom))
+    max(1rem, env(safe-area-inset-left));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 .cheat-modal-content {
   position: relative;
   z-index: 2;
   width: 100%;
-  max-width: 480px;
+  max-width: min(560px, 92vw);
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  margin: auto;
   background: linear-gradient(145deg, #22090d 0%, #120306 100%);
   border: 2px solid #e63946;
   border-radius: 24px;
-  padding: 2.2rem 1.8rem 1.8rem;
+  padding: clamp(1.45rem, 2.8dvh, 2.2rem) clamp(1.35rem, 2.6vw, 2rem) clamp(1.2rem, 2.4dvh, 1.65rem);
   box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9), 0 0 45px rgba(230, 57, 70, 0.4);
   text-align: center;
   animation: cheatPop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.cheat-modal-content::-webkit-scrollbar {
+  display: none;
+}
+
+.cheat-modal-content .modal-close-btn {
+  top: 12px;
+  right: 12px;
+  width: 36px;
+  height: 36px;
+  font-size: 1.05rem;
+  background: rgba(18, 3, 6, 0.85);
+  border: 1.5px solid rgba(230, 200, 117, 0.55);
 }
 
 @keyframes cheatPop {
@@ -1290,25 +1449,28 @@
 
 .cheat-badge {
   display: inline-block;
-  padding: 0.35rem 0.9rem;
+  max-width: calc(100% - 2.5rem);
+  padding: 0.3rem 0.9rem;
   background: rgba(230, 57, 70, 0.25);
   border: 1px solid #e63946;
   border-radius: 99px;
   color: #ffccd5;
-  font-size: 0.75rem;
+  font-size: clamp(0.64rem, 1.25dvh, 0.75rem);
   font-weight: 800;
-  letter-spacing: 0.08em;
-  margin-bottom: 1.2rem;
+  letter-spacing: 0.06em;
+  margin-bottom: clamp(0.55rem, 1.4dvh, 1rem);
+  line-height: 1.3;
 }
 
 .cheat-image-wrapper {
-  width: 220px;
-  height: 220px;
-  margin: 0 auto 1.2rem;
+  width: clamp(115px, 21dvh, 200px);
+  height: clamp(115px, 21dvh, 200px);
+  margin: 0 auto clamp(0.6rem, 1.5dvh, 1rem);
   border-radius: 18px;
   overflow: hidden;
   border: 2px solid var(--color-gold);
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7), 0 0 20px rgba(230, 200, 117, 0.35);
+  cursor: pointer;
 }
 
 .cheat-santa-img {
@@ -1320,45 +1482,117 @@
 
 .cheat-title {
   font-family: var(--font-title);
-  font-size: 1.45rem;
+  font-size: clamp(1.1rem, 2.2dvh, 1.45rem);
   color: #ffffff;
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
-  margin-bottom: 0.8rem;
+  margin-bottom: clamp(0.45rem, 1.1dvh, 0.75rem);
   line-height: 1.25;
 }
 
 .cheat-text {
-  font-size: 0.95rem;
-  line-height: 1.55;
+  font-size: clamp(0.84rem, 1.55dvh, 0.95rem);
+  line-height: 1.48;
   color: #e2e8f0;
-  margin-bottom: 1.5rem;
+  margin-bottom: clamp(0.8rem, 1.8dvh, 1.3rem);
 }
 
 .cheat-highlight {
-  margin-top: 0.6rem;
-  padding: 0.7rem 0.9rem;
+  margin-top: clamp(0.4rem, 1dvh, 0.6rem);
+  padding: clamp(0.5rem, 1.1dvh, 0.7rem) 0.9rem;
   background: rgba(0, 0, 0, 0.4);
   border-radius: 10px;
   border-left: 3px solid #e63946;
   color: #ffccd5;
-  font-size: 0.92rem;
+  font-size: clamp(0.8rem, 1.48dvh, 0.92rem);
 }
 
 .cheat-footer-joke {
-  margin-top: 0.7rem;
+  margin-top: clamp(0.45rem, 1dvh, 0.65rem);
   font-style: italic;
   color: #cbd5e1;
-  font-size: 0.85rem;
+  font-size: clamp(0.76rem, 1.35dvh, 0.85rem);
 }
 
 .cheat-actions {
-  margin-top: 0.5rem;
+  margin-top: 0.35rem;
 }
 
 .cheat-close-btn {
   width: 100%;
-  font-size: 1rem;
-  padding: 0.85rem 1.4rem;
+  font-size: clamp(0.88rem, 1.6dvh, 1rem);
+  padding: clamp(0.65rem, 1.3dvh, 0.85rem) 1.4rem;
+}
+
+/* Desktop optimized 2-column layout: large image + zero vertical scrollbar */
+@media (min-width: 769px) {
+  .cheat-modal-content {
+    max-width: min(780px, 92vw);
+    padding: 2rem 2rem 1.85rem;
+  }
+
+  .cheat-modal-inner {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 1.75rem;
+    row-gap: 0.7rem;
+    align-items: center;
+  }
+
+  .cheat-badge {
+    grid-column: 1 / -1;
+    justify-self: center;
+    max-width: calc(100% - 3.2rem);
+    margin-bottom: 0.45rem;
+    font-size: 0.75rem;
+  }
+
+  .cheat-image-wrapper {
+    grid-column: 1;
+    grid-row: 2 / 5;
+    align-self: center;
+    width: clamp(220px, 24vw, 275px);
+    height: clamp(220px, 24vw, 275px);
+    margin: 0;
+  }
+
+  .cheat-title {
+    grid-column: 2;
+    grid-row: 2;
+    text-align: left;
+    font-size: 1.4rem;
+    margin-bottom: 0;
+  }
+
+  .cheat-text {
+    grid-column: 2;
+    grid-row: 3;
+    text-align: left;
+    font-size: 0.94rem;
+    line-height: 1.5;
+    margin-bottom: 0.35rem;
+  }
+
+  .cheat-highlight {
+    font-size: 0.9rem;
+    padding: 0.65rem 0.9rem;
+    margin-top: 0.6rem;
+  }
+
+  .cheat-footer-joke {
+    font-size: 0.85rem;
+    margin-top: 0.6rem;
+  }
+
+  .cheat-actions {
+    grid-column: 2;
+    grid-row: 4;
+    margin-top: 0.15rem;
+  }
+
+  .cheat-close-btn {
+    font-size: 0.96rem;
+    padding: 0.82rem 1.35rem;
+  }
 }
 
 /* ============================================================
@@ -1502,22 +1736,35 @@
 }
 
 /* ============================================================
-   RESPONSIVE DESIGN SYSTEM (DESKTOP, TABLET & MOBILE)
+   RESPONSIVE DESIGN SYSTEM (WIDE, DESKTOP, TABLET, MOBILE & LANDSCAPE)
    ============================================================ */
 
-/* 1. Large Tablets & Small Laptops (<= 1024px) */
-@media (max-width: 1024px) {
+/* 0. Wide Desktops (>= 1441px) */
+@media (min-width: 1441px) {
+  .header-content,
+  .calendar-content {
+    max-width: 1440px;
+  }
+
   .calendar-grid {
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 1.65rem;
+  }
+}
+
+/* 1. Large Tablets & Small Laptops (<= 1120px) */
+@media (max-width: 1120px) {
+  .calendar-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 1.2rem;
   }
 
   .header-content {
-    gap: 1.2rem;
+    gap: 1rem;
   }
 
-  .main-title {
-    font-size: 1.45rem;
+  .header-right {
+    gap: 1rem;
   }
 
   .letter-modal-content {
@@ -1528,17 +1775,25 @@
 /* 2. Portrait Tablets & Large Phones (<= 768px) */
 @media (max-width: 768px) {
   .calendar-header {
-    padding: 0.75rem 1rem;
+    padding:
+      max(0.7rem, env(safe-area-inset-top))
+      max(1rem, env(safe-area-inset-right))
+      0.7rem
+      max(1rem, env(safe-area-inset-left));
   }
 
   .header-content {
     flex-direction: column;
     align-items: stretch;
-    gap: 0.75rem;
+    gap: 0.65rem;
+  }
+
+  .header-left {
+    flex: none;
   }
 
   .main-title {
-    font-size: 1.3rem;
+    font-size: clamp(1.2rem, 3.6vw, 1.4rem);
   }
 
   .main-subtitle {
@@ -1557,24 +1812,30 @@
 
   .progress-box {
     flex: 1 1 180px;
+    min-width: 140px;
   }
 
   .calendar-content {
-    padding: 1.5rem 1rem 3rem;
+    padding:
+      1.35rem
+      max(1rem, env(safe-area-inset-right))
+      3rem
+      max(1rem, env(safe-area-inset-left));
   }
 
   .calendar-intro-banner {
-    padding: 1rem 1.2rem;
+    padding: 0.95rem 1.15rem;
     gap: 0.9rem;
-    margin-bottom: 1.6rem;
+    margin-bottom: 1.5rem;
   }
 
   .banner-icon {
     font-size: 2rem;
+    flex-shrink: 0;
   }
 
   .banner-text h3 {
-    font-size: 1.05rem;
+    font-size: 1.02rem;
   }
 
   .banner-text p {
@@ -1582,13 +1843,19 @@
     line-height: 1.4;
   }
 
+  /* 3 exact balanced columns (3 x 8 = 24) */
   .calendar-grid {
-    grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.9rem;
+  }
+
+  .advent-door-item {
+    min-height: 205px;
   }
 
   .door-inner {
     padding: 0.8rem 0.7rem;
+    gap: 0.35rem;
   }
 
   .door-number {
@@ -1596,46 +1863,55 @@
   }
 
   .door-icon-circle {
-    width: 44px;
-    height: 44px;
-    font-size: 1.35rem;
+    width: 46px;
+    height: 46px;
+    font-size: 1.4rem;
   }
 
   .door-title-text {
-    font-size: 0.72rem;
+    font-size: 0.77rem;
+    line-height: 1.28;
   }
 
   .door-status-pill {
-    font-size: 0.66rem;
+    font-size: 0.68rem;
     padding: 0.25rem 0.45rem;
   }
 
+  /* Modals on tablets & phones */
   .letter-modal-overlay {
-    padding: 1rem;
+    padding:
+      max(3.5rem, calc(env(safe-area-inset-top) + 3.25rem))
+      max(0.85rem, env(safe-area-inset-right))
+      max(1.25rem, calc(env(safe-area-inset-bottom) + 0.75rem))
+      max(0.85rem, env(safe-area-inset-left));
+    align-items: flex-start;
   }
 
   .letter-modal-content {
     max-width: 600px;
+    margin: 0 auto;
   }
 
-  .modal-close-btn {
-    top: 10px;
-    right: 10px;
-    width: 36px;
-    height: 36px;
-    font-size: 1.1rem;
-    background: rgba(14, 28, 22, 0.85);
+  .letter-modal-overlay .modal-close-btn {
+    position: fixed;
+    top: max(12px, env(safe-area-inset-top));
+    right: max(12px, env(safe-area-inset-right));
+    width: 40px;
+    height: 40px;
+    font-size: 1.15rem;
+    background: rgba(14, 28, 22, 0.92);
     border: 1.5px solid var(--color-gold);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.7);
-    z-index: 50;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.75), 0 0 10px rgba(230, 200, 117, 0.25);
+    z-index: 200;
   }
 
   .envelope-container {
-    min-height: 460px;
+    min-height: 440px;
   }
 
   .letter-inner {
-    padding: 1.5rem 1.25rem;
+    padding: 1.45rem 1.25rem;
     margin: 0.4rem;
   }
 
@@ -1643,10 +1919,15 @@
     width: 64px;
     height: 64px;
     font-size: 0.52rem;
+    flex-shrink: 0;
   }
 
   .letter-day-badge {
-    font-size: 1.5rem;
+    font-size: 1.45rem;
+  }
+
+  .christmas-stamp {
+    flex-shrink: 0;
   }
 
   .letter-greeting {
@@ -1678,6 +1959,7 @@
     width: 42px;
     height: 42px;
     font-size: 0.52rem;
+    flex-shrink: 0;
   }
 
   .letter-sexy-ps {
@@ -1692,13 +1974,8 @@
   }
 
   .cheat-modal-content {
-    padding: 1.8rem 1.4rem;
+    padding: 2.4rem 1.35rem 1.45rem;
     max-width: 440px;
-  }
-
-  .cheat-image-wrapper {
-    width: 190px;
-    height: 190px;
   }
 
   .cheat-title {
@@ -1706,41 +1983,45 @@
   }
 }
 
-/* 3. Mobile Phones (<= 480px) */
-@media (max-width: 480px) {
+/* 3. Smartphones (<= 520px) */
+@media (max-width: 520px) {
   .calendar-header {
-    padding: 0.65rem 0.75rem;
+    padding:
+      max(0.55rem, env(safe-area-inset-top))
+      max(0.75rem, env(safe-area-inset-right))
+      0.55rem
+      max(0.75rem, env(safe-area-inset-left));
   }
 
   .header-content {
-    gap: 0.6rem;
+    gap: 0.45rem;
   }
 
   .holiday-badge {
-    font-size: 0.68rem;
-    padding: 0.2rem 0.6rem;
-    margin-bottom: 0.2rem;
+    font-size: 0.66rem;
+    padding: 0.18rem 0.55rem;
+    margin-bottom: 0.15rem;
   }
 
   .main-title {
-    font-size: 1.15rem;
-    line-height: 1.2;
+    font-size: clamp(1.05rem, 4.6vw, 1.2rem);
+    line-height: 1.18;
   }
 
   .main-subtitle {
-    font-size: 0.76rem;
-    line-height: 1.25;
+    display: none;
   }
 
   .header-right {
     flex-direction: column;
     align-items: stretch;
-    gap: 0.6rem;
+    gap: 0.45rem;
   }
 
   .progress-box {
     width: 100%;
     min-width: unset;
+    flex: none;
   }
 
   .progress-labels {
@@ -1748,19 +2029,23 @@
     margin-bottom: 0.2rem;
   }
 
+  .progress-bar-bg {
+    height: 7px;
+  }
+
   .header-actions {
     display: flex;
     justify-content: space-between;
     align-items: center;
     width: 100%;
-    gap: 0.4rem;
+    gap: 0.45rem;
   }
 
   .action-pill-btn {
-    padding: 0.4rem 0.65rem;
-    font-size: 0.75rem;
-    border-radius: 8px;
-    min-height: 36px;
+    padding: 0.4rem 0.7rem;
+    font-size: 0.78rem;
+    border-radius: 9px;
+    min-height: 38px;
   }
 
   /* Compact labels on mobile */
@@ -1770,8 +2055,8 @@
 
   .sound-pill::after {
     content: 'Son';
-    font-size: 0.75rem;
-    margin-left: 0.2rem;
+    font-size: 0.78rem;
+    margin-left: 0.15rem;
   }
 
   .sound-pill.muted::after {
@@ -1779,82 +2064,121 @@
   }
 
   .sexy-icon-only {
-    min-width: 38px;
-    height: 36px;
+    min-width: 40px;
+    height: 38px;
     padding: 0.4rem !important;
   }
 
   .lock-btn {
-    padding: 0.4rem 0.65rem;
-    font-size: 0.75rem;
-    border-radius: 8px;
-    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.4rem 0.7rem;
+    font-size: 0.78rem;
+    border-radius: 9px;
+    min-height: 38px;
+  }
+
+  .garland-strip {
+    height: 10px;
+  }
+
+  .ornament {
+    width: 10px;
+    height: 13px;
+    margin-bottom: -8px;
   }
 
   .calendar-content {
-    padding: 1rem 0.65rem 2.5rem;
+    padding:
+      1rem
+      max(0.65rem, env(safe-area-inset-right))
+      2.5rem
+      max(0.65rem, env(safe-area-inset-left));
   }
 
   .calendar-intro-banner {
     flex-direction: column;
     text-align: center;
     align-items: center;
-    gap: 0.4rem;
-    padding: 0.85rem 0.75rem;
-    margin-bottom: 1.2rem;
+    gap: 0.35rem;
+    padding: 0.85rem 0.8rem;
+    margin-bottom: 1.15rem;
+    border-radius: 14px;
   }
 
   .banner-icon {
-    font-size: 1.8rem;
+    font-size: 1.75rem;
   }
 
   .banner-text h3 {
-    font-size: 0.98rem;
+    font-size: 0.96rem;
   }
 
   .banner-text p {
     font-size: 0.8rem;
   }
 
-  /* Exactly 2 clean, legible columns on phones */
+  .banner-meta-row {
+    justify-content: center;
+    margin-top: 0.55rem;
+    gap: 0.45rem;
+  }
+
+  .countdown-pill,
+  .today-jump-btn {
+    font-size: 0.74rem;
+    padding: 0.3rem 0.72rem;
+  }
+
+  .door-today-badge {
+    font-size: 0.58rem;
+    padding: 0.14rem 0.5rem;
+    top: -11px;
+  }
+
+  /* 2 exact clean, legible columns on phones (2 x 12 = 24) */
   .calendar-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 0.65rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 1.05rem;
+    column-gap: 0.7rem;
   }
 
   .advent-door-item {
-    aspect-ratio: 1 / 1.18;
+    min-height: 194px;
   }
 
   .door-inner {
-    padding: 0.65rem 0.55rem;
+    padding: 0.72rem 0.6rem;
     border-radius: 14px;
+    gap: 0.35rem;
   }
 
   .door-day-label {
-    font-size: 0.58rem;
+    font-size: 0.6rem;
   }
 
   .door-number {
-    font-size: 1.9rem;
+    font-size: 1.95rem;
     line-height: 0.95;
   }
 
   .door-icon-circle {
-    width: 38px;
-    height: 38px;
-    font-size: 1.2rem;
-    margin: 0.1rem 0;
+    width: 40px;
+    height: 40px;
+    font-size: 1.25rem;
+    margin: 0.15rem 0;
   }
 
   .door-top-actions {
-    gap: 0.2rem;
+    gap: 0.25rem;
   }
 
   .door-cheat-btn {
-    font-size: 0.58rem;
-    padding: 0.18rem 0.38rem;
-    gap: 0.15rem;
+    font-size: 0.62rem;
+    padding: 0.28rem 0.45rem;
+    gap: 0.18rem;
+    min-height: 26px;
   }
 
   .cheat-fire-emoji {
@@ -1866,50 +2190,49 @@
   }
 
   .door-title-text {
-    font-size: 0.68rem;
+    font-size: 0.74rem;
+    line-height: 1.26;
   }
 
   .door-status-pill {
-    font-size: 0.62rem;
-    padding: 0.18rem 0.35rem;
+    font-size: 0.65rem;
+    padding: 0.24rem 0.4rem;
   }
 
-  /* Modal layout on mobile */
+  .locked-toast {
+    width: min(92vw, 460px);
+    border-radius: 16px;
+    padding: 0.7rem 1rem;
+    text-align: left;
+  }
+
+  /* Letter Modal on phones */
   .letter-modal-overlay {
-    padding: 0.5rem;
-    align-items: flex-start;
-  }
-
-  .letter-modal-overlay .modal-close-btn {
-    position: fixed;
-    top: max(12px, env(safe-area-inset-top));
-    right: max(12px, env(safe-area-inset-right));
-    width: 38px;
-    height: 38px;
-    font-size: 1.15rem;
-    background: rgba(14, 28, 22, 0.9);
-    border: 1.5px solid var(--color-gold);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.8), 0 0 10px rgba(230, 200, 117, 0.3);
-    z-index: 200;
+    padding:
+      max(3.5rem, calc(env(safe-area-inset-top) + 3.25rem))
+      max(0.55rem, env(safe-area-inset-right))
+      max(1.25rem, calc(env(safe-area-inset-bottom) + 0.75rem))
+      max(0.55rem, env(safe-area-inset-left));
   }
 
   .letter-modal-content {
-    margin: 1.5rem auto 1rem;
+    margin: 0 auto;
     max-width: 100%;
   }
 
   .envelope-container {
-    min-height: 390px;
+    min-height: 360px;
   }
 
   .letter-inner {
-    padding: 1.1rem 0.8rem;
-    margin: 0.2rem;
+    padding: 1.1rem 0.85rem;
+    margin: 0.25rem;
   }
 
   .letter-header {
     padding-bottom: 0.75rem;
     margin-bottom: 0.9rem;
+    gap: 0.35rem;
   }
 
   .postal-circle {
@@ -1919,11 +2242,12 @@
   }
 
   .postal-circle strong {
-    font-size: 0.7rem;
+    font-size: 0.68rem;
   }
 
   .letter-day-badge {
-    font-size: 1.2rem;
+    font-size: clamp(1.05rem, 4.5vw, 1.25rem);
+    text-align: center;
   }
 
   .stamp-border {
@@ -1940,28 +2264,28 @@
   }
 
   .stamp-value {
-    font-size: 0.55rem;
+    font-size: 0.54rem;
   }
 
   .letter-greeting {
-    font-size: 1.25rem;
+    font-size: 1.3rem;
     margin-bottom: 0.4rem;
   }
 
   .letter-title {
-    font-size: 1.1rem;
+    font-size: 1.12rem;
     margin-bottom: 0.75rem;
     line-height: 1.3;
   }
 
   .letter-text {
-    font-size: 1.1rem;
-    line-height: 1.42;
+    font-size: 1.15rem;
+    line-height: 1.44;
     margin-bottom: 1rem;
   }
 
   .letter-quote-box {
-    padding: 0.55rem 0.8rem;
+    padding: 0.6rem 0.85rem;
     margin-bottom: 1.1rem;
   }
 
@@ -1971,13 +2295,14 @@
   }
 
   .letter-quote {
-    font-size: 0.84rem;
+    font-size: 0.86rem;
     padding-left: 0.5rem;
   }
 
   .letter-signature {
     padding-top: 0.85rem;
     margin-bottom: 1.1rem;
+    gap: 0.5rem;
   }
 
   .signature-line span {
@@ -2001,63 +2326,71 @@
     line-height: 1.38;
   }
 
+  /* Ergonomic 2-row grid: full-width close on top, prev/next side by side below */
   .letter-footer-nav {
-    flex-direction: column;
-    gap: 0.45rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
     width: 100%;
+  }
+
+  .btn-small {
+    grid-column: 1 / -1;
+    order: -1;
+    width: 100%;
+    justify-content: center;
+    font-size: 0.86rem;
+    padding: 0.7rem 0.9rem;
+    min-height: 44px;
   }
 
   .nav-arrow-btn {
     width: 100%;
     justify-content: center;
     font-size: 0.78rem;
-    padding: 0.6rem 0.75rem;
+    padding: 0.65rem 0.55rem;
+    min-height: 42px;
   }
 
-  .btn-small {
-    width: 100%;
-    justify-content: center;
-    font-size: 0.82rem;
-    padding: 0.65rem 0.85rem;
-    order: -1;
-  }
-
-  /* Cheat modal mobile styling */
+  /* Cheat modal on phones */
   .cheat-modal-overlay {
-    padding: 0.5rem;
+    padding:
+      max(0.6rem, env(safe-area-inset-top))
+      max(0.6rem, env(safe-area-inset-right))
+      max(0.6rem, env(safe-area-inset-bottom))
+      max(0.6rem, env(safe-area-inset-left));
   }
 
   .cheat-modal-content {
-    padding: 1.35rem 1rem 1.15rem;
+    padding: 2.35rem 1rem 1.2rem;
     border-radius: 18px;
-    max-height: 92vh;
-    overflow-y: auto;
+    max-height: calc(100dvh - 1.2rem);
   }
 
   .cheat-badge {
-    font-size: 0.65rem;
+    font-size: 0.64rem;
     padding: 0.25rem 0.6rem;
     margin-bottom: 0.8rem;
     letter-spacing: 0.04em;
   }
 
   .cheat-image-wrapper {
-    width: 155px;
-    height: 155px;
+    width: clamp(135px, 42vw, 175px);
+    height: clamp(135px, 42vw, 175px);
     border-radius: 14px;
     margin-bottom: 0.85rem;
   }
 
   .cheat-title {
-    font-size: 1.15rem;
+    font-size: 1.12rem;
     margin-bottom: 0.6rem;
     line-height: 1.25;
   }
 
   .cheat-text {
-    font-size: 0.85rem;
+    font-size: 0.86rem;
     line-height: 1.45;
-    margin-bottom: 1.1rem;
+    margin-bottom: 1rem;
   }
 
   .cheat-highlight {
@@ -2071,26 +2404,38 @@
 
   .cheat-close-btn {
     font-size: 0.88rem;
-    padding: 0.75rem 1rem;
+    padding: 0.78rem 1rem;
+    min-height: 44px;
   }
 }
 
-/* 4. Ultra Compact Mobile Phones (<= 360px) */
+/* 4. Ultra Compact Mobile Phones (<= 360px, e.g. 320px width) */
 @media (max-width: 360px) {
   .main-title {
-    font-size: 1.05rem;
+    font-size: 1rem;
   }
 
   .calendar-grid {
-    gap: 0.5rem;
+    row-gap: 0.95rem;
+    column-gap: 0.5rem;
+  }
+
+  .advent-door-item {
+    min-height: 184px;
   }
 
   .door-inner {
-    padding: 0.55rem 0.45rem;
+    padding: 0.58rem 0.45rem;
+    gap: 0.3rem;
+  }
+
+  .door-title-text {
+    font-size: 0.69rem;
+    line-height: 1.24;
   }
 
   .door-number {
-    font-size: 1.65rem;
+    font-size: 1.7rem;
   }
 
   .door-icon-circle {
@@ -2100,20 +2445,103 @@
   }
 
   .door-cheat-btn {
-    font-size: 0.55rem;
-    padding: 0.15rem 0.35rem;
+    font-size: 0.58rem;
+    padding: 0.22rem 0.36rem;
   }
 
   .ribbon-knot {
-    font-size: 0.85rem;
+    display: none;
   }
 
   .lock-btn-text {
     display: none;
   }
+
+  .postal-circle {
+    width: 44px;
+    height: 44px;
+    font-size: 0.4rem;
+  }
+
+  .letter-day-badge {
+    font-size: 0.98rem;
+  }
+
+  .nav-arrow-btn {
+    font-size: 0.72rem;
+    padding: 0.6rem 0.35rem;
+  }
 }
 
-/* 5. Touch device tap feedback (no sticky hovers) */
+/* 5. Short Landscape Viewports (Phones in landscape) */
+@media (max-height: 540px) and (orientation: landscape) {
+  .sticky-header-container {
+    position: relative;
+  }
+
+  .calendar-header {
+    padding:
+      0.55rem
+      max(1rem, env(safe-area-inset-right))
+      0.55rem
+      max(1rem, env(safe-area-inset-left));
+  }
+
+  .main-subtitle {
+    display: none;
+  }
+
+  .calendar-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .advent-door-item {
+    min-height: 182px;
+  }
+
+  .door-title-text {
+    font-size: 0.7rem;
+    line-height: 1.24;
+  }
+
+  .gatekeeper-section {
+    align-items: flex-start;
+  }
+
+  .gatekeeper-card {
+    padding: 1.4rem 1.5rem;
+  }
+
+  .wax-seal-badge {
+    width: 56px;
+    height: 56px;
+    margin-bottom: 0.6rem;
+  }
+
+  .cheat-modal-content {
+    max-width: min(680px, 94vw);
+    padding: 1.35rem 1.35rem 1.15rem;
+  }
+
+  .cheat-image-wrapper {
+    width: 145px;
+    height: 145px;
+    margin: 0 auto 0.65rem;
+  }
+
+  .envelope-container {
+    min-height: 320px;
+  }
+}
+
+@media (min-width: 769px) and (max-height: 540px) and (orientation: landscape) {
+  .cheat-image-wrapper {
+    margin: 0;
+  }
+}
+
+/* 6. Touch device tap feedback (no sticky hovers) */
 @media (hover: none) and (pointer: coarse) {
   .advent-door-item:hover {
     transform: none;
@@ -2123,11 +2551,43 @@
     transform: scale(0.97);
   }
 
+  .btn-festive:hover:not(:disabled),
+  .gatekeeper-sound-btn:hover,
+  .door-cheat-btn:hover {
+    transform: none;
+  }
+
   .btn-festive:active,
   .action-pill-btn:active,
   .btn-secondary:active,
-  .nav-arrow-btn:active {
+  .nav-arrow-btn:active,
+  .door-cheat-btn:active {
     transform: scale(0.96);
+  }
+}
+
+/* 7. Accessibility: Respect reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  .ornament,
+  .sexy-pill.sexy-active,
+  .door-today .door-inner,
+  .door-today.door-sexy-theme .door-inner {
+    animation: none;
+  }
+
+  .door-today .door-inner {
+    box-shadow:
+      0 10px 26px rgba(0, 0, 0, 0.65),
+      0 0 18px rgba(230, 200, 117, 0.55);
+  }
+
+  .advent-door-item,
+  .door-inner,
+  .door-icon-circle,
+  .ribbon-knot,
+  .parchment-letter,
+  .envelope-flap-top {
+    transition-duration: 0.01ms !important;
   }
 }
 

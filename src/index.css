@@ -4,25 +4,15 @@
 :root {
   --color-gold-light: #fff3b0;
   --color-gold: #e6c875;
-  --color-gold-dark: #b8860b;
-  --color-crimson: #c92a2a;
-  --color-crimson-dark: #820e18;
-  --color-pine: #103b2b;
-  --color-pine-dark: #092017;
   --color-midnight: #0b1522;
   --color-parchment: #fcf8ee;
-  --color-parchment-dark: #f0e6ce;
   --color-ink: #2b1f1d;
-  --color-ink-muted: #5c4d4a;
 
   --font-serif: 'Playfair Display', serif;
   --font-title: 'Cinzel Decorative', cursive, serif;
   --font-festive: 'Mountains of Christmas', cursive;
   --font-handwriting: 'Marck Script', cursive;
   --font-sans: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-
-  --shadow-gold: 0 0 25px rgba(230, 200, 117, 0.35);
-  --shadow-card: 0 16px 36px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(230, 200, 117, 0.2);
 }
 
 *, *::before, *::after {
@@ -37,8 +27,10 @@ html, body {
   font-family: var(--font-sans);
   background-color: var(--color-midnight);
   color: #f8fafc;
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 button {
@@ -46,8 +38,15 @@ button {
   cursor: pointer;
   border: none;
   background: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 input {
   font-family: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
 }

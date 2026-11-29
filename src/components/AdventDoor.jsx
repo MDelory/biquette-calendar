@@ -2,6 +2,7 @@ export default function AdventDoor({
   dayData,
   isOpened,
   isLocked,
+  isToday = false,
   isSexyMode,
   onClick,
   onCheat,
@@ -28,10 +29,19 @@ export default function AdventDoor({
 
   return (
     <div
+      id={`advent-door-${day}`}
       className={`advent-door-item ${isOpened ? 'door-opened' : ''} ${
         isLocked ? 'door-locked' : 'door-available'
-      } ${isSexyMode ? 'door-sexy-theme' : ''}`}
+      } ${isToday ? 'door-today' : ''} ${isSexyMode ? 'door-sexy-theme' : ''}`}
     >
+      {isToday && (
+        <span
+          className={`door-today-badge ${isSexyMode ? 'door-today-badge-sexy' : ''}`}
+          aria-hidden="true"
+        >
+          {isSexyMode ? '🔥 Aujourd’hui' : '✨ Aujourd’hui'}
+        </span>
+      )}
       <div
         className="door-inner"
         onClick={handleMainClick}
@@ -43,11 +53,11 @@ export default function AdventDoor({
             handleMainClick();
           }
         }}
-        aria-label={`Jour ${day}: ${title}. ${
+        aria-label={`Jour ${day}${isToday ? " (Aujourd'hui)" : ''}: ${title}. ${
           isOpened
             ? 'Déjà ouvert'
             : isLocked
-            ? 'Verrouillé jusqu’au ' + day + ' décembre'
+            ? `Verrouillé jusqu’au ${day === 1 ? '1er' : day} décembre`
             : 'Prêt à ouvrir'
         }`}
       >
@@ -98,7 +108,7 @@ export default function AdventDoor({
           {isOpened ? (
             <span className="status-opened">✨ Découvert</span>
           ) : isLocked ? (
-            <span className="status-locked">🔒 {day} Décembre</span>
+            <span className="status-locked">🔒 {day === 1 ? '1er' : day} décembre</span>
           ) : (
             <span className="status-open-prompt">
               {isSexyMode ? 'Ouvrir la lettre 🔥' : 'Ouvrir la lettre ✉️'}

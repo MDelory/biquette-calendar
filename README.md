@@ -63,4 +63,4 @@ npm run lint
 2. Allez dans **Settings** > **Pages**.
 3. Dans la section **Build and deployment** :
    - Source : sélectionnez **GitHub Actions**.
-4. Décommentez les lignes dans `.github/workflows/deploy.yml` et poussez sur la branche `main`.
+4. Poussez sur la branche `main` : le workflow `.github/workflows/deploy.yml` lance automatiquement `npm run lint`, `npm run build` et déploie sur GitHub Pages.

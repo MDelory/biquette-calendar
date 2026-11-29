@@ -1,28 +1,40 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import SnowCanvas from './components/SnowCanvas';
 import Gatekeeper from './components/Gatekeeper';
 import Header from './components/Header';
 import AdventDoor from './components/AdventDoor';
 import LetterModal from './components/LetterModal';
 import CheatModal from './components/CheatModal';
-import defaultCalendarData from './data/calendar.json';
+import calendarData from './data/calendar.json';
 import { soundManager } from './utils/audio';
-import { isDayLocked } from './utils/date';
-import bgImage from './assets/images/christmas_bg.jpg';
+import {
+  isDayLocked,
+  getTodayAdventDay,
+  getNextSurpriseCountdown,
+} from './utils/date';
+import bgImage from './assets/images/christmas_bg.webp';
 import './App.css';
+
+const VALID_DAYS = new Set(calendarData.map((item) => item.day));
 
 export default function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(() => {
-    return localStorage.getItem('biquette_auth') === 'true';
+    try {
+      return localStorage.getItem('biquette_auth') === 'true';
+    } catch {
+      return false;
+    }
   });
 
-  const [calendarData, setCalendarData] = useState(defaultCalendarData);
   const [openedDays, setOpenedDays] = useState(() => {
     // Reset any previously discovered cards
     try {
       localStorage.removeItem('biquette_opened_days');
       const saved = localStorage.getItem('biquette_opened_days_v2');
-      return saved ? JSON.parse(saved) : [];
+      if (!saved) return [];
+      const parsed = JSON.parse(saved);
+      if (!Array.isArray(parsed)) return [];
+      return [...new Set(parsed.filter((d) => Number.isInteger(d) && VALID_DAYS.has(d)))];
     } catch {
       return [];
     }
@@ -33,41 +45,73 @@ export default function App() {
   const [isSexyMode, setIsSexyMode] = useState(false);
   const [soundMuted, setSoundMuted] = useState(false);
   const [lockedNotice, setLockedNotice] = useState(null);
+  const [now, setNow] = useState(() => new Date());
+  const lockedNoticeTimerRef = useRef(null);
+  const hasInteractedRef = useRef(false);
+  const audioStateRef = useRef({ soundMuted, isSexyMode });
 
-  // Attempt dynamic load from public/calendar.json to allow runtime customization
   useEffect(() => {
-    fetch('./calendar.json')
-      .then((res) => {
-        if (!res.ok) throw new Error('Network error');
-        return res.json();
-      })
-      .then((data) => {
-        if (Array.isArray(data) && data.length > 0) {
-          setCalendarData(data);
-        }
-      })
-      .catch(() => {
-        // Fallback to imported defaultCalendarData already set
-      });
+    audioStateRef.current = { soundMuted, isSexyMode };
+  }, [soundMuted, isSexyMode]);
+
+  // Refresh Paris time every 30s so countdown and midnight unlocks stay live
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setNow(new Date());
+    }, 30000);
+    return () => clearInterval(interval);
   }, []);
+
+  const todayAdventDay = getTodayAdventDay(now);
+  const countdown = getNextSurpriseCountdown(now);
+
+  useEffect(() => {
+    return () => {
+      if (lockedNoticeTimerRef.current) {
+        clearTimeout(lockedNoticeTimerRef.current);
+      }
+    };
+  }, []);
+
+  // Prevent background page scrolling while a modal is open
+  const isModalOpen = Boolean(activeDayData) || cheatDay !== null;
+  useEffect(() => {
+    if (!isModalOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isModalOpen]);
 
   const handleUnlock = () => {
     setIsAuthenticated(true);
-    localStorage.setItem('biquette_auth', 'true');
+    try {
+      localStorage.setItem('biquette_auth', 'true');
+    } catch {
+      // Ignore storage quota or private mode restrictions
+    }
   };
 
   const handleLock = () => {
     setIsAuthenticated(false);
-    localStorage.removeItem('biquette_auth');
+    try {
+      localStorage.removeItem('biquette_auth');
+    } catch {
+      // Ignore storage restrictions
+    }
     setActiveDayData(null);
   };
 
-  // Start ambient music loop on first user interaction (browser autoplay policy compliant)
+  // Start ambient music loop once on first user interaction (browser autoplay policy compliant)
   useEffect(() => {
     const handleFirstInteraction = () => {
-      if (!soundMuted) {
+      if (hasInteractedRef.current) return;
+      hasInteractedRef.current = true;
+      const { soundMuted: muted, isSexyMode: sexy } = audioStateRef.current;
+      if (!muted) {
         soundManager.init();
-        soundManager.startAmbiance(isSexyMode ? 'sexy' : 'classic');
+        soundManager.startAmbiance(sexy ? 'sexy' : 'classic');
       }
       window.removeEventListener('click', handleFirstInteraction);
       window.removeEventListener('keydown', handleFirstInteraction);
@@ -83,7 +127,7 @@ export default function App() {
       window.removeEventListener('keydown', handleFirstInteraction);
       window.removeEventListener('touchstart', handleFirstInteraction);
     };
-  }, [soundMuted, isSexyMode]);
+  }, []);
 
   const handleToggleSound = () => {
     const nextMuted = !soundMuted;
@@ -102,14 +146,21 @@ export default function App() {
   };
 
   const handleDoorClick = (dayItem) => {
-    if (isDayLocked(dayItem.day)) {
+    if (isDayLocked(dayItem.day, now)) {
+      const dayLabel = dayItem.day === 1 ? '1er' : dayItem.day;
       setLockedNotice(
         isSexyMode
-          ? `Patience Biquette ! Le Père Noël peaufine encore ses biceps pour le ${dayItem.day} Décembre 💪🔥`
-          : `Patience Biquette ! Le Père Noël prépare encore cette surprise pour le ${dayItem.day} Décembre 🎅🎁`
+          ? `Patience Biquette ! Le Père Noël peaufine encore ses biceps pour le ${dayLabel} décembre 💪🔥`
+          : `Patience Biquette ! Le Père Noël prépare encore cette surprise pour le ${dayLabel} décembre 🎅🎁`
       );
       soundManager.playBell(300);
-      setTimeout(() => setLockedNotice(null), 3500);
+      if (lockedNoticeTimerRef.current) {
+        clearTimeout(lockedNoticeTimerRef.current);
+      }
+      lockedNoticeTimerRef.current = setTimeout(() => {
+        setLockedNotice(null);
+        lockedNoticeTimerRef.current = null;
+      }, 3500);
       return;
     }
 
@@ -117,7 +168,11 @@ export default function App() {
     if (!openedDays.includes(dayItem.day)) {
       const nextOpened = [...openedDays, dayItem.day];
       setOpenedDays(nextOpened);
-      localStorage.setItem('biquette_opened_days_v2', JSON.stringify(nextOpened));
+      try {
+        localStorage.setItem('biquette_opened_days_v2', JSON.stringify(nextOpened));
+      } catch {
+        // Ignore storage restrictions
+      }
     }
 
     setActiveDayData(dayItem);
@@ -127,6 +182,21 @@ export default function App() {
     const targetItem = calendarData.find((item) => item.day === dayNumber);
     if (targetItem) {
       handleDoorClick(targetItem);
+    }
+  };
+
+  const handleScrollToToday = () => {
+    if (!todayAdventDay) return;
+    const doorEl = document.getElementById(`advent-door-${todayAdventDay}`);
+    if (!doorEl) return;
+    const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    doorEl.scrollIntoView({
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+      block: 'center',
+    });
+    const focusTarget = doorEl.querySelector('.door-inner');
+    if (focusTarget) {
+      focusTarget.focus({ preventScroll: true });
     }
   };
 
@@ -183,6 +253,25 @@ export default function App() {
                     ? "Toutes les lettres et apparitions du Père Noël sont passées en version bodybuildée ultra musclée. Tu as chaud ? C'est normal !"
                     : "Clique sur une case pour briser le cachet de cire et déplier la lettre secrète que le Père Noël a rédigée pour toi."}
                 </p>
+                <div className="banner-meta-row">
+                  <span
+                    className={`countdown-pill ${isSexyMode ? 'countdown-sexy' : ''}`}
+                    aria-live="polite"
+                  >
+                    <span className="countdown-icon" aria-hidden="true">⏳</span>
+                    <span>{countdown.label}</span>
+                  </span>
+                  {todayAdventDay !== null && (
+                    <button
+                      type="button"
+                      className={`today-jump-btn ${isSexyMode ? 'today-jump-sexy' : ''}`}
+                      onClick={handleScrollToToday}
+                    >
+                      <span>{isSexyMode ? '🔥' : '✨'}</span>
+                      <span>Aller au jour {todayAdventDay}</span>
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
 
@@ -192,7 +281,8 @@ export default function App() {
                    key={item.day}
                    dayData={item}
                    isOpened={openedDays.includes(item.day)}
-                   isLocked={isDayLocked(item.day)}
+                   isLocked={isDayLocked(item.day, now)}
+                   isToday={todayAdventDay === item.day}
                    isSexyMode={isSexyMode}
                    onClick={handleDoorClick}
                    onCheat={(target) => setCheatDay(target.day)}
@@ -219,6 +309,10 @@ export default function App() {
           onClose={() => setActiveDayData(null)}
           onSelectDay={handleSelectDay}
           totalDays={calendarData.length}
+          canGoNext={
+            activeDayData.day < calendarData.length &&
+            !isDayLocked(activeDayData.day + 1, now)
+          }
         />
       )}
 
